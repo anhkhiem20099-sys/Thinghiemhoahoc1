@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm ảo: Aldehyde + Bromine</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e67e22;
+            --bromine-color: #a52a2a; /* Màu đỏ nâu của Bromine */
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass: rgba(255, 255, 255, 0.8);
+            --shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--primary-color);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1100px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* Header */
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .equation {
+            display: inline-block;
+            background: #fff;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #c0392b;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Lab Area */
+        .lab-bench {
+            display: flex;
+            justify-content: center;
+            gap: 150px;
+            padding: 60px 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 20px;
+            position: relative;
+            margin-bottom: 40px;
+            border-bottom: 8px solid #95a5a6; /* Mặt bàn */
+        }
+
+        .tube-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .label-tag {
+            background: #1a2a6c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        /* Test Tube Styling */
+        .test-tube {
+            width: 60px;
+            height: 220px;
+            border: 3px solid rgba(255,255,255,0.9);
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: inset 10px 0 20px rgba(255,255,255,0.2), 5px 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%; /* Start empty */
+            background: var(--bromine-color);
+            box-shadow: inset 0 10px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Pipette */
+        .pipette {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 80px;
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #ccc;
+            border-radius: 0 0 5px 5px;
+            display: none;
+            z-index: 10;
+        }
+
+        .drop {
+            position: absolute;
+            width: 10px;
+            height: 12px;
+            background: #7ed6df;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+
+        /* Controls Area */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary { background: #1a2a6c; color: white; }
+        .btn-secondary { background: #e67e22; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+        button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+
+        /* Information & Pedagogy Area */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .card h3 { color: #1a2a6c; border-left: 5px solid #e67e22; padding-left: 15px; margin-top: 0; }
+
+        .question-box { background: #fff8e1; border-left: 5px solid #ffc107; padding: 15px; border-radius: 10px; margin-bottom: 10px; cursor: help; }
+
+        /* Animations */
+        @keyframes dropFall {
+            0% { top: -20px; opacity: 1; }
+            100% { top: 120px; opacity: 0; }
+        }
+
+        .shake { animation: shake 0.5s ease-in-out infinite; }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(2deg); }
+            75% { transform: rotate(-2deg); }
+        }
+
+        #conclusion-text { display: none; color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Thí nghiệm ảo: Phản ứng oxi hóa Aldehyde bằng dung dịch Bromine</h1>
+        <div class="equation">CH₃CHO + Br₂ + H₂O → CH₃COOH + 2HBr</div>
+    </header>
+
+    <div class="lab-bench">
+        <!-- Ống nghiệm 1: Thí nghiệm -->
+        <div class="tube-section" id="section1">
+            <span class="label-tag">ỐNG NGHIỆM 1: THÍ NGHIỆM</span>
+            <div class="pipette" id="pipette"></div>
+            <div class="drop" id="drop"></div>
+            <div class="test-tube" id="tube1">
+                <div class="liquid" id="liquid1"></div>
+            </div>
+            <p id="label1" style="font-weight: bold; margin-top: 15px;">Dung dịch Br₂</p>
+        </div>
+
+        <!-- Ống nghiệm 2: Đối chứng -->
+        <div class="tube-section">
+            <span class="label-tag" style="background: #7f8c8d;">ỐNG NGHIỆM 2: ĐỐI CHỨNG</span>
+            <div class="test-tube">
+                <div class="liquid" id="liquid2"></div>
+            </div>
+            <p id="label2" style="font-weight: bold; margin-top: 15px;">Dung dịch Br₂</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" onclick="startExperiment()" id="startBtn">1. Bắt đầu thí nghiệm</button>
+        <button class="btn-secondary" onclick="addAldehyde()" id="addBtn" disabled>2. Nhỏ Aldehyde</button>
+        <button class="btn-success" onclick="compareResults()" id="compareBtn" disabled>3. So sánh kết quả</button>
+        <button style="background:#7f8c8d; color:white;" onclick="location.reload()">Làm mới</button>
+    </div>
+
+    <div class="info-grid">
+        <div class="card">
+            <h3>Hướng dẫn & Câu hỏi</h3>
+            <p><i>Thực hiện theo các bước từ 1 đến 3 để quan sát hiện tượng.</i></p>
+            <div class="question-box">
+                <b>Câu hỏi 1:</b> Tại sao dung dịch bromine trong ống nghiệm 1 bị mất màu?
+            </div>
+            <div class="question-box">
+                <b>Câu hỏi 2:</b> Vai trò của ống nghiệm 2 (đối chứng) là gì?
+            </div>
+        </div>
+        <div class="card">
+            <h3>Kết luận khoa học</h3>
+            <p id="placeholder-text">Đang chờ kết quả thí nghiệm...</p>
+            <p id="conclusion-text">
+                ✓ Aldehyde có tính khử, đã oxi hóa Br₂ thành ion Br⁻ không màu.<br>
+                ✓ Sản phẩm hữu cơ thu được là Axit Axetic (CH₃COOH).<br>
+                ✓ Ống nghiệm đối chứng giúp loại trừ khả năng bromine tự mất màu theo thời gian, khẳng định phản ứng xảy ra do Aldehyde.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const liquid1 = document.getElementById('liquid1');
+    const liquid2 = document.getElementById('liquid2');
+    const drop = document.getElementById('drop');
+    const pipette = document.getElementById('pipette');
+    const startBtn = document.getElementById('startBtn');
+    const addBtn = document.getElementById('addBtn');
+    const compareBtn = document.getElementById('compareBtn');
+    const conclusionText = document.getElementById('conclusion-text');
+    const placeholderText = document.getElementById('placeholder-text');
+
+    // Bước 1: Chuẩn bị dung dịch Bromine
+    function startExperiment() {
+        liquid1.style.height = '60%';
+        liquid2.style.height = '60%';
+        startBtn.disabled = true;
+        setTimeout(() => {
+            addBtn.disabled = false;
+            alert("Đã chuẩn bị 2 ống nghiệm chứa dung dịch Bromine màu nâu đỏ.");
+        }, 1000);
+    }
+
+    // Bước 2: Nhỏ Aldehyde và phản ứng
+    function addAldehyde() {
+        addBtn.disabled = true;
+        pipette.style.display = 'block';
+        pipette.style.top = '10px';
+
+        // Tạo hiệu ứng 3 giọt rơi
+        let drops = 0;
+        const interval = setInterval(() => {
+            drop.style.animation = 'none';
+            void drop.offsetWidth; // Trigger reflow
+            drop.style.animation = 'dropFall 0.8s linear';
+            drops++;
+            if (drops >= 3) {
+                clearInterval(interval);
+                setTimeout(startReaction, 800);
+            }
+        }, 1000);
+    }
+
+    function startReaction() {
+        pipette.style.top = '-100px';
+        document.getElementById('tube1').classList.add('shake');
+        document.getElementById('label1').innerText = "Đang phản ứng...";
+
+        // Phản ứng làm mất màu dần dần (mất màu nâu đỏ)
+        setTimeout(() => {
+            // Chuyển màu từ nâu đỏ sang trong suốt
+            liquid1.style.background = 'rgba(255, 255, 255, 0.2)';
+            liquid1.style.borderTop = '1px solid #ccc';
+            document.getElementById('tube1').classList.remove('shake');
+            document.getElementById('label1').innerText = "Mất màu hoàn toàn";
+            document.getElementById('label1').style.color = "#27ae60";
+            compareBtn.disabled = false;
+        }, 3000);
+    }
+
+    // Bước 3: Tổng kết
+    function compareResults() {
+        compareBtn.disabled = true;
+        placeholderText.style.display = 'none';
+        conclusionText.style.display = 'block';
+        
+        // Highlight sự khác biệt
+        document.getElementById('section1').style.transform = 'scale(1.1)';
+        setTimeout(() => {
+            document.getElementById('section1').style.transform = 'scale(1)';
+            alert("Hãy quan sát sự khác biệt: Ống 1 đã mất màu, ống 2 vẫn giữ nguyên màu nâu đỏ.");
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>
