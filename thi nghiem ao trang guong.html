@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm ảo: Phản ứng tráng bạc</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a2a6c;
+            --accent: #f39c12;
+            --silver: linear-gradient(145deg, #e6e6e6, #ffffff, #999999);
+            --glass: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { font-family: 'Playfair Display', serif; color: var(--primary); font-size: 2.2rem; margin: 0; }
+
+        /* Khu vực thí nghiệm */
+        .lab-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 300px;
+            background: #fff;
+            border-bottom: 12px solid #bdc3c7;
+            position: relative;
+            margin-bottom: 40px;
+            padding-bottom: 10px;
+        }
+
+        /* Ống nghiệm và Cốc nước nóng */
+        .tube-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 150px;
+        }
+
+        .beaker {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 100px;
+            background: rgba(52, 152, 219, 0.2);
+            border: 3px solid rgba(189, 195, 199, 0.5);
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            display: none;
+            z-index: 1;
+        }
+        .beaker::before {
+            content: "60°C";
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #2980b9;
+            font-size: 0.9rem;
+        }
+
+        .test-tube {
+            width: 45px;
+            height: 180px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-bottom-left-radius: 22px;
+            border-bottom-right-radius: 22px;
+            position: relative;
+            background: var(--glass);
+            overflow: hidden;
+            z-index: 2;
+            transition: transform 0.5s ease;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            background: rgba(255, 255, 255, 0.4);
+            transition: all 1s;
+        }
+
+        .silver-mirror {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            background: var(--silver);
+            opacity: 0;
+            transition: opacity 3s, height 2s;
+        }
+
+        /* Ống nhỏ giọt */
+        .dropper {
+            position: absolute;
+            top: -70px;
+            width: 8px;
+            height: 50px;
+            background: #eee;
+            border: 1px solid #ccc;
+            display: none;
+            z-index: 3;
+        }
+        .drop {
+            position: absolute;
+            width: 6px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 3;
+        }
+
+        /* Nút điều khiển */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        .btn-step1 { background: #34495e; color: white; }
+        .btn-step2 { background: #e67e22; color: white; }
+        .btn-step3 { background: #27ae60; color: white; }
+        button:disabled { background: #dcdde1; cursor: not-allowed; opacity: 0.6; }
+        button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+
+        /* Khung hiện tượng */
+        .observation-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 6px solid var(--accent);
+        }
+        .observation-card h3 { margin: 0 0 10px 0; color: var(--primary); }
+        #obs-text { line-height: 1.6; }
+
+        @keyframes dropAnim {
+            0% { top: -10px; opacity: 1; }
+            100% { top: 60px; opacity: 0; }
+        }
+        .in-bath { transform: translateY(30px); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Thí nghiệm: Phản ứng oxi hóa aldehyde bằng thuốc thử Tollens</h1>
+    </header>
+
+    <div class="lab-area">
+        <div class="tube-container">
+            <div class="beaker" id="beaker"></div>
+            <div class="dropper" id="dropper"></div>
+            <div class="drop" id="drop"></div>
+            <div class="test-tube" id="tubeMain">
+                <div class="liquid" id="liquid"></div>
+                <div class="silver-mirror" id="silver"></div>
+            </div>
+            <p><b id="status" style="font-size: 0.85rem;">Ống nghiệm sạch</b></p>
+        </div>
+
+        <div class="tube-container">
+            <div class="test-tube" style="background: rgba(255,255,255,0.1)">
+                <div class="liquid" style="height: 30%; background: rgba(241, 196, 15, 0.2)"></div>
+            </div>
+            <p><b style="font-size: 0.85rem;">Đối chứng (AgNO₃)</b></p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-step1" onclick="step1()" id="b1">1. Pha thuốc thử Tollens</button>
+        <button class="btn-step2" onclick="step2()" id="b2" disabled>2. Thêm Acetaldehyde</button>
+        <button class="btn-step3" onclick="step3()" id="b3" disabled>3. Đun cách thủy</button>
+        <button style="background:#95a5a6; color:white;" onclick="location.reload()">Làm mới</button>
+    </div>
+
+    <div class="observation-card">
+        <h3>Hiện tượng quan sát</h3>
+        <div id="obs-text">Đang chờ bắt đầu thí nghiệm...</div>
+    </div>
+</div>
+
+<script>
+    const liquid = document.getElementById('liquid');
+    const silver = document.getElementById('silver');
+    const status = document.getElementById('status');
+    const obsText = document.getElementById('obs-text');
+    const b1 = document.getElementById('b1');
+    const b2 = document.getElementById('b2');
+    const b3 = document.getElementById('b3');
+    const beaker = document.getElementById('beaker');
+    const tubeMain = document.getElementById('tubeMain');
+
+    function step1() {
+        liquid.style.height = '35%';
+        status.innerText = "Thuốc thử Tollens";
+        obsText.innerHTML = "• Dung dịch AgNO₃ ban đầu tạo kết tủa sau đó tan dần trong NH₃ tạo thành dung dịch phức trong suốt.";
+        b1.disabled = true;
+        b2.disabled = false;
+    }
+
+    function step2() {
+        b2.disabled = true;
+        const dropper = document.getElementById('dropper');
+        const drop = document.getElementById('drop');
+        dropper.style.display = 'block';
+        
+        let count = 0;
+        const anim = setInterval(() => {
+            drop.style.animation = 'none';
+            void drop.offsetWidth;
+            drop.style.animation = 'dropAnim 0.6s linear';
+            count++;
+            if(count >= 3) {
+                clearInterval(anim);
+                setTimeout(() => {
+                    dropper.style.display = 'none';
+                    status.innerText = "Hỗn hợp phản ứng";
+                    obsText.innerHTML = "• Đã thêm Acetaldehyde vào dung dịch. Hỗn hợp vẫn chưa có thay đổi màu sắc rõ rệt ở nhiệt độ thường.";
+                    b3.disabled = false;
+                }, 700);
+            }
+        }, 800);
+    }
+
+    function step3() {
+        b3.disabled = true;
+        beaker.style.display = 'block';
+        tubeMain.classList.add('in-bath');
+        status.innerText = "Đang đun nóng...";
+
+        setTimeout(() => {
+            silver.style.height = '35%';
+            silver.style.opacity = '1';
+            status.innerText = "Kết tủa bạc sáng bóng";
+            status.style.color = "#d4af37";
+            obsText.innerHTML = "• <b>Hiện tượng:</b> Sau vài phút đun nóng, trên thành ống nghiệm xuất hiện một lớp bạc kim loại trắng sáng, bóng như gương. <br>• Ống nghiệm đối chứng không có hiện tượng này.";
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>

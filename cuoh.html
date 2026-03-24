@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm 2: Acetaldehyde + Cu(OH)2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-lab: #f0f3f7;
+            --primary: #2c3e50;
+            --cuso4: #3498db; 
+            --cuoh2: #2980b9; 
+            --cu2o: #b03a2e;  
+            --glass: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            margin: 0; background: var(--bg-lab);
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .lab-card {
+            width: 1200px; height: 850px; background: white;
+            border-radius: 30px; display: grid; grid-template-columns: 1fr 400px;
+            padding: 30px; gap: 20px; box-shadow: 0 40px 100px rgba(0,0,0,0.1);
+            border: 1px solid #ddd; position: relative;
+        }
+
+        /* --- VÙNG THÍ NGHIỆM --- */
+        .viewport {
+            background: #fff; border-radius: 20px; position: relative;
+            display: flex; justify-content: center; align-items: flex-end;
+            padding-bottom: 100px; overflow: hidden; border: 1px solid #eee;
+            gap: 200px; /* Khoảng cách giữa 2 ống nghiệm */
+        }
+
+        .header-box { position: absolute; top: 25px; width: 100%; text-align: center; }
+        .header-box h1 { font-size: 1.5rem; color: var(--primary); margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+        .equation { font-family: 'Fira Code'; font-size: 0.85rem; color: #c0392b; margin-top: 12px; background: #fdf2f2; padding: 6px 20px; border-radius: 50px; display: inline-block; }
+
+        /* Pipette Tool */
+        #pipette {
+            position: absolute; 
+            top: 150px; 
+            left: 50%; /* Sẽ được điều khiển bằng JS */
+            width: 40px; 
+            z-index: 100;
+            transition: left 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95), 
+                        top 0.5s ease-out;
+            transform: translate(-50%, -400px); /* Ẩn phía trên */
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .pipette-bulb { width: 34px; height: 45px; background: #ff4757; border-radius: 50% 50% 20% 20%; box-shadow: inset -3px 0 5px rgba(0,0,0,0.2); }
+        .pipette-stem { width: 10px; height: 150px; background: rgba(255,255,255,0.7); border: 1px solid #ccc; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
+        .drop { width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 80% 80% 40% 40%; position: absolute; bottom: -15px; opacity: 0; }
+
+        /* Ống nghiệm */
+        .tube-wrapper { display: flex; flex-direction: column; align-items: center; width: 100px; position: relative; }
+        .test-tube {
+            width: 70px; height: 300px; border: 2px solid rgba(255,255,255,0.8);
+            border-bottom-left-radius: 35px; border-bottom-right-radius: 35px;
+            position: relative; background: var(--glass); overflow: hidden;
+            box-shadow: inset 8px 0 15px rgba(255,255,255,0.5), 5px 10px 20px rgba(0,0,0,0.05);
+        }
+        .liquid { position: absolute; bottom: 0; width: 100%; height: 0%; transition: all 1.5s ease; box-shadow: inset 0 5px 10px rgba(0,0,0,0.1); }
+
+        /* Đèn cồn */
+        .burner-area { height: 120px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-top: 20px; }
+        .burner { width: 90px; height: 60px; background: #7f8c8d; border-radius: 10px 10px 30px 30px; position: relative; box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+        .wick { width: 12px; height: 15px; background: #333; margin: -12px auto 0; border-radius: 3px; }
+        .flame { 
+            width: 20px; height: 35px; background: #f1c40f; border-radius: 50% 50% 20% 20%; 
+            position: absolute; top: -45px; left: 35px; display: none; animation: flicker 0.1s infinite alternate; filter: blur(1px);
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .log-book {
+            flex: 1; background: #1e272e; border-radius: 25px; padding: 20px;
+            color: #2ecc71; font-family: 'Fira Code', monospace; font-size: 0.85rem;
+            overflow-y: auto; border: 5px solid #2f3640;
+        }
+        .log-book h3 { color: white; margin: 0 0 15px 0; font-family: 'Quicksand'; border-bottom: 1px solid #485460; padding-bottom: 10px; }
+
+        .btn-group { display: grid; gap: 10px; }
+        .btn { padding: 15px; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: 0.3s; font-size: 0.8rem; }
+        .btn-step { background: #3498db; color: white; box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3); }
+        .btn-heat { background: #e67e22; color: white; box-shadow: 0 4px 10px rgba(230, 126, 34, 0.3); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none; }
+        .btn:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.1); }
+
+        /* Chú thích */
+        .note-card { background: white; padding: 15px; border-radius: 15px; border: 1px solid #eee; font-size: 0.85rem; line-height: 1.5; }
+
+        @keyframes flicker { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.1) rotate(3deg); opacity: 1; } }
+        @keyframes dropFall { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(160px); opacity: 0; } }
+        @keyframes boiling { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(0.5deg); } 75% { transform: rotate(-0.5deg); } }
+    </style>
+</head>
+<body>
+
+<div class="lab-card">
+    <div class="viewport">
+        <div class="header-box">
+            <h1>Thí nghiệm 2: Acetaldehyde + Cu(OH)₂</h1>
+            <div class="equation">CH₃CHO + 2Cu(OH)₂ + NaOH → CH₃COONa + Cu₂O↓ + 3H₂O</div>
+        </div>
+
+        <!-- Pipette -->
+        <div id="pipette">
+            <div class="pipette-bulb"></div>
+            <div class="pipette-stem"></div>
+            <div class="drop" id="drop-part"></div>
+        </div>
+
+        <!-- Ống 1 (Thí nghiệm) -->
+        <div class="tube-wrapper" id="unit1">
+            <div class="test-tube" id="tube1">
+                <div class="liquid" id="liq1"></div>
+            </div>
+            <div class="burner-area">
+                <div class="burner">
+                    <div class="wick"></div>
+                    <div class="flame" id="flame1"></div>
+                </div>
+            </div>
+            <b style="color: #2c3e50; margin-top: 15px;">ỐNG 1: THÍ NGHIỆM</b>
+        </div>
+
+        <!-- Ống 2 (Đối chứng) -->
+        <div class="tube-wrapper" id="unit2">
+            <div class="test-tube" id="tube2">
+                <div class="liquid" id="liq2"></div>
+            </div>
+            <div class="burner-area"></div>
+            <b style="color: #7f8c8d; margin-top: 15px;">ỐNG 2: ĐỐI CHỨNG</b>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="log-book" id="log">
+            <h3>📝 Nhật ký thực hành</h3>
+            <div id="log-list">> Hệ thống sẵn sàng. Vui lòng thực hiện bước 1.</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-step" id="btn1" onclick="step1()">1. Tạo kết tủa Cu(OH)₂</button>
+            <button class="btn btn-step" id="btn2" onclick="step2()" disabled>2. Thêm Acetaldehyde</button>
+            <button class="btn btn-heat" id="btn3" onclick="step3()" disabled>3. Đun nóng & Quan sát</button>
+            <button class="btn" style="background:#bdc3c7; color: white;" onclick="location.reload()">Làm mới</button>
+        </div>
+
+        <div class="note-card">
+            <b style="color: #e67e22;">💡 Ghi chú hiện tượng:</b><br>
+            - Bước 1: Tạo kết tủa xanh da trời.<br>
+            - Bước 2: Cho aldehyde (không màu).<br>
+            - Bước 3: Đun nóng xuất hiện đỏ gạch.
+        </div>
+    </div>
+</div>
+
+<script>
+    const logList = document.getElementById('log-list');
+    const pipette = document.getElementById('pipette');
+    const drop = document.getElementById('drop-part');
+    const liq1 = document.getElementById('liq1');
+    const liq2 = document.getElementById('liq2');
+
+    // Tính toán vị trí tâm ống nghiệm chính xác
+    const tube1 = document.getElementById('unit1');
+    const tube2 = document.getElementById('unit2');
+    const viewport = document.querySelector('.viewport');
+
+    function getTubePos(el) {
+        const rect = el.getBoundingClientRect();
+        const viewRect = viewport.getBoundingClientRect();
+        // Trả về vị trí trung tâm của ống nghiệm so với viewport
+        return (rect.left + rect.width / 2) - viewRect.left;
+    }
+
+    function addLog(text) {
+        logList.innerHTML += `<div>> ${text}</div>`;
+        document.getElementById('log').scrollTop = document.getElementById('log').scrollHeight;
+    }
+
+    // Hàm di chuyển Pipette mượt mà
+    function movePipette(targetEl, dropColor, callback) {
+        const xPos = getTubePos(targetEl);
+        
+        // 1. Di chuyển ngang đến ống
+        pipette.style.left = xPos + "px";
+        pipette.style.transform = "translate(-50%, -360px)"; // Hiện lên trên miệng ống
+        
+        setTimeout(() => {
+            // 2. Hạ thấp xuống miệng ống
+            pipette.style.transform = "translate(-50%, -310px)";
+            drop.style.background = dropColor;
+            
+            setTimeout(() => {
+                // 3. Nhỏ giọt
+                drop.style.animation = 'dropFall 0.6s linear forwards';
+                
+                setTimeout(() => {
+                    drop.style.animation = 'none';
+                    // 4. Rút lên
+                    pipette.style.transform = "translate(-50%, -400px)";
+                    if(callback) callback();
+                }, 600);
+            }, 500);
+        }, 800);
+    }
+
+    // --- CÁC BƯỚC THÍ NGHIỆM ---
+
+    function step1() {
+        document.getElementById('btn1').disabled = true;
+        addLog("Bắt đầu bước 1: Tạo Cu(OH)₂...");
+        
+        // Nhỏ CuSO4 + NaOH (minh họa bằng 1 lần nhỏ tạo kết tủa)
+        movePipette(tube1, 'var(--cuso4)', () => {
+            liq1.style.height = '35%';
+            liq1.style.background = 'var(--cuoh2)';
+            writeLog("Ống 1: Xuất hiện kết tủa Cu(OH)₂ xanh da trời.");
+            
+            setTimeout(() => {
+                movePipette(tube2, 'var(--cuso4)', () => {
+                    liq2.style.height = '35%';
+                    liq2.style.background = 'var(--cuoh2)';
+                    addLog("Ống 2: Xuất hiện kết tủa Cu(OH)₂ xanh da trời.");
+                    document.getElementById('btn2').disabled = false;
+                });
+            }, 1000);
+        });
+    }
+
+    function step2() {
+        document.getElementById('btn2').disabled = true;
+        addLog("Bước 2: Cho 3ml Acetaldehyde vào ống 1...");
+        
+        movePipette(tube1, 'rgba(255,255,255,0.8)', () => {
+            liq1.style.height = '50%';
+            addLog("Đã thêm aldehyde. Lắc nhẹ hỗn hợp.");
+            document.getElementById('btn3').disabled = false;
+        });
+    }
+
+    function step3() {
+        document.getElementById('btn3').disabled = true;
+        addLog("Bước 3: Đun nóng ống nghiệm 1 trên đèn cồn.");
+        document.getElementById('flame1').style.display = 'block';
+        tube1.style.animation = 'boiling 0.2s infinite';
+
+        setTimeout(() => {
+            addLog("Quan sát: Màu xanh của kết tủa nhạt dần...");
+            liq1.style.background = '#f39c12'; // Vàng cam trung gian
+            
+            setTimeout(() => {
+                addLog("Hiện tượng: Xuất hiện kết tủa đỏ gạch của Cu₂O.");
+                liq1.style.background = 'var(--cu2o)';
+                document.getElementById('flame1').style.display = 'none';
+                tube1.style.animation = 'none';
+                addLog("Thí nghiệm hoàn tất thành công!");
+            }, 2500);
+        }, 2000);
+    }
+
+    function writeLog(text) { addLog(text); }
+</script>
+
+</body>
+</html>
